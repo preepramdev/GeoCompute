@@ -39,4 +39,49 @@ object GeoRadiusEngine : GeoRadiusClient {
     ): List<GeoPoint> {
         return targets.filter { isWithinRadius(center, it, radiusInMeters) }
     }
+
+    override fun polygonArea(vertices: List<GeoPoint>): Double {
+        val p = project(vertices)
+        return abs(p.indices.sumOf { cross(p[it], p[(it + 1) % p.size]) }) / 2
+    }
+
+    override fun polygonCenter(vertices: List<GeoPoint>): GeoPoint? {
+        val p = project(vertices)
+        var a = 0.0
+        var cx = 0.0
+        var cy = 0.0
+        for (i in p.indices) {
+            val q = p[i]
+            val r = p[(i + 1) % p.size]
+            val c = cross(q, r)
+            a += c
+            cx += (q[0] + r[0]) * c
+            cy += (q[1] + r[1]) * c
+        }
+        if (a == 0.0) return null
+        val origin = vertices[0]
+        val cosLat = cosMeanLat(vertices)
+        return GeoPoint(
+            origin.latitude + Math.toDegrees(cy / (3 * a) / EARTH_RADIUS_METERS),
+            origin.longitude + Math.toDegrees(cx / (3 * a) / (EARTH_RADIUS_METERS * cosLat))
+        )
+    }
+
+    private fun cosMeanLat(vertices: List<GeoPoint>) =
+        cos(Math.toRadians(vertices.map { it.latitude }.average()))
+
+    // shortcut: equirectangular projection around the first vertex, wrong near the poles or across the antimeridian; use a spherical method if that's needed
+    private fun project(vertices: List<GeoPoint>): List<DoubleArray> {
+        require(vertices.size >= 3) { "A polygon needs at least 3 vertices" }
+        val origin = vertices[0]
+        val cosLat = cosMeanLat(vertices)
+        return vertices.map {
+            doubleArrayOf(
+                EARTH_RADIUS_METERS * Math.toRadians(it.longitude - origin.longitude) * cosLat,
+                EARTH_RADIUS_METERS * Math.toRadians(it.latitude - origin.latitude)
+            )
+        }
+    }
+
+    private fun cross(p: DoubleArray, q: DoubleArray) = p[0] * q[1] - q[0] * p[1]
 }

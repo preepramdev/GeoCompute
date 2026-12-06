@@ -1,8 +1,6 @@
 package com.maxnimal.geocompute
 
-import com.maxnimal.geocompute.utils.toKilometers
-import com.maxnimal.geocompute.utils.toMiles
-import com.maxnimal.geocompute.utils.toReadableDistance
+import com.maxnimal.geocompute.utils.*
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -18,6 +16,16 @@ class GeoUnitConverterTest {
     fun `test conversion to miles`() {
         val meters = 1609.344
         assertEquals(1.0, meters.toMiles(), 0.001)
+    }
+
+    @Test
+    fun `test area conversions`() {
+        assertEquals(2.0, 2_000_000.0.toSquareKilometers(), 1e-9)
+        assertEquals(3.0, 30_000.0.toHectares(), 1e-9)
+        assertEquals(2.0, 3_200.0.toRai(), 1e-9)
+        assertEquals(1.0, 0.09290304.toSquareFeet(), 1e-9)
+        assertEquals(1.0, 4046.8564224.toAcres(), 1e-9)
+        assertEquals(1.0, 2_589_988.110336.toSquareMiles(), 1e-9)
     }
 
     @Test
