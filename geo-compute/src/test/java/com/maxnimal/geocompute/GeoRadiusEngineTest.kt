@@ -55,4 +55,44 @@ class GeoRadiusEngineTest {
         assertTrue(filtered.contains(points[1]))
         assertFalse(filtered.contains(points[2]))
     }
+
+    // 0.01 deg x 0.01 deg at the equator is about 1112 m x 1112 m
+    private val square = listOf(
+        GeoPoint(0.0, 0.0), GeoPoint(0.0, 0.01), GeoPoint(0.01, 0.01), GeoPoint(0.01, 0.0)
+    )
+
+    @Test
+    fun `test polygonArea ignores vertex order`() {
+        val expected = 1112.0 * 1112.0
+        assertEquals(expected, GeoRadiusEngine.polygonArea(square), expected * 0.01)
+        assertEquals(expected, GeoRadiusEngine.polygonArea(square.reversed()), expected * 0.01)
+    }
+
+    @Test
+    fun `test polygonCenter of square`() {
+        val c = GeoRadiusEngine.polygonCenter(square)!!
+        assertEquals(0.005, c.latitude, 1e-6)
+        assertEquals(0.005, c.longitude, 1e-6)
+    }
+
+    @Test
+    fun `test polygonCenter is area based not vertex average`() {
+        // extra vertex on the bottom edge would pull a vertex average left; the area centroid stays put
+        val c = GeoRadiusEngine.polygonCenter(
+            listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 0.0099), GeoPoint(0.0, 0.01), GeoPoint(0.01, 0.01), GeoPoint(0.01, 0.0))
+        )!!
+        assertEquals(0.005, c.longitude, 1e-6)
+    }
+
+    @Test
+    fun `test polygonCenter null when collinear`() {
+        val line = listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 0.01), GeoPoint(0.0, 0.02))
+        assertNull(GeoRadiusEngine.polygonCenter(line))
+        assertEquals(0.0, GeoRadiusEngine.polygonArea(line), 1e-6)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `test polygon needs 3 vertices`() {
+        GeoRadiusEngine.polygonArea(listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 1.0)))
+    }
 }
