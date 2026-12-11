@@ -8,7 +8,7 @@
 ## Build & test
 
 ```sh
-./gradlew :geo-compose:test          # unit tests only (JUnit 4, no instrumentation)
+./gradlew :geo-compute:test          # unit tests only (JUnit 4, no instrumentation)
 ./gradlew :geo-compute:assembleRelease  # build the AAR for publishing
 ./gradlew build                      # full build (both modules)
 ```
@@ -30,7 +30,7 @@ JitPack-based via `maven-publish` plugin (configured in `geo-compute/build.gradl
 ```
 groupId = com.github.preepramdev
 artifactId = geo-compute
-version  = 1.0.0
+version  = 1.1.0
 ```
 
 Run `./gradlew :geo-compute:publishReleasePublicationToMavenLocal` to test locally.

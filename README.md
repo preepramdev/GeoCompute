@@ -34,7 +34,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.preepramdev:GeoCompute:1.0.0")
+    implementation("com.github.preepramdev:GeoCompute:1.1.0")
 }
 ```
 
@@ -70,6 +70,42 @@ val distance = 1250.0
 println(distance.toReadableDistance()) // Output: "1.25 km"
 println(distance.toMiles())            // Output: 0.7767...
 ```
+
+### Polygon Area & Centroid
+
+```kotlin
+import com.maxnimal.geocompute.core.GeoRadiusEngine
+import com.maxnimal.geocompute.model.GeoPoint
+import com.maxnimal.geocompute.utils.toSquareKilometers
+import com.maxnimal.geocompute.utils.toHectares
+import com.maxnimal.geocompute.utils.toRai
+import com.maxnimal.geocompute.utils.toSquareFeet
+import com.maxnimal.geocompute.utils.toAcres
+import com.maxnimal.geocompute.utils.toSquareMiles
+
+val vertices = listOf(
+    GeoPoint(0.0, 0.0),
+    GeoPoint(0.0, 0.01),
+    GeoPoint(0.01, 0.01),
+    GeoPoint(0.01, 0.0)
+)
+
+// Calculate area in square meters
+val areaInSquareMeters = GeoRadiusEngine.polygonArea(vertices)
+
+// Convert to other units
+val areaInKm2 = areaInSquareMeters.toSquareKilometers()
+val areaInHectares = areaInSquareMeters.toHectares()
+val areaInRai = areaInSquareMeters.toRai()
+val areaInSqFeet = areaInSquareMeters.toSquareFeet()
+val areaInAcres = areaInSquareMeters.toAcres()
+val areaInSqMiles = areaInSquareMeters.toSquareMiles()
+
+// Get area-weighted centroid (returns null if polygon is collinear)
+val centroid = GeoRadiusEngine.polygonCenter(vertices)
+```
+
+**Note:** Polygon calculations use a planar (equirectangular) approximation suitable for city- and province-sized areas. Not recommended for polygons crossing the antimeridian or spanning continents; use a spherical method for such cases.
 
 ## 📱 Showcase App
 
