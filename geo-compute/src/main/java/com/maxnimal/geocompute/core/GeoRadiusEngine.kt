@@ -19,10 +19,11 @@ object GeoRadiusEngine : GeoRadiusClient {
         val dLat = lat2 - lat1
         val dLon = lon2 - lon1
 
-        val a = sin(dLat / 2).pow(2) +
+        // coerce: rounding can push `a` slightly past 1 for near-antipodal points, making sqrt(1 - a) NaN
+        val a = (sin(dLat / 2).pow(2) +
                 cos(lat1) * cos(lat2) *
-                sin(dLon / 2).pow(2)
-        
+                sin(dLon / 2).pow(2)).coerceIn(0.0, 1.0)
+
         val c = 2 * atan2(sqrt(a), sqrt(1 - a))
 
         return EARTH_RADIUS_METERS * c

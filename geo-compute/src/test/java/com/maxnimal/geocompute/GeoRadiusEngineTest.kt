@@ -56,6 +56,51 @@ class GeoRadiusEngineTest {
         assertFalse(filtered.contains(points[2]))
     }
 
+    @Test
+    fun `test distance to same point is zero`() {
+        val p = GeoPoint(13.7563, 100.5018)
+        assertEquals(0.0, GeoRadiusEngine.calculateDistance(p, p), 1e-9)
+    }
+
+    @Test
+    fun `test antipodal points are never NaN`() {
+        // half the Earth's circumference: pi * 6,371,000 m
+        val half = Math.PI * 6371000.0
+        listOf(
+            GeoPoint(0.0, 0.0) to GeoPoint(0.0, 180.0),
+            GeoPoint(45.0, 10.0) to GeoPoint(-45.0, -170.0),
+            GeoPoint(90.0, 0.0) to GeoPoint(-90.0, 0.0),
+            // found by search: the haversine term comes out as 1.0000000000000002 here
+            GeoPoint(84.19606369634172, -177.79781438432593) to GeoPoint(-84.19606369634172, 2.2021856156740682),
+            GeoPoint(28.780687564815594, -123.57111939485534) to GeoPoint(-28.780687564815594, 56.428880605144656)
+        ).forEach { (a, b) ->
+            val d = GeoRadiusEngine.calculateDistance(a, b)
+            assertFalse("NaN for $a -> $b", d.isNaN())
+            assertEquals(half, d, 1.0)
+        }
+    }
+
+    @Test
+    fun `test distance across the antimeridian is short`() {
+        // 0.2 deg of longitude at the equator, about 22.2 km, not 359.8 deg
+        val d = GeoRadiusEngine.calculateDistance(GeoPoint(0.0, 179.9), GeoPoint(0.0, -179.9))
+        assertEquals(22239.0, d, 50.0)
+    }
+
+    @Test
+    fun `test isWithinRadius includes the exact boundary`() {
+        val a = GeoPoint(13.7563, 100.5018)
+        val b = GeoPoint(13.7563, 100.5022)
+        val d = GeoRadiusEngine.calculateDistance(a, b)
+        assertTrue(GeoRadiusEngine.isWithinRadius(a, b, d))
+        assertFalse(GeoRadiusEngine.isWithinRadius(a, b, d - 0.001))
+    }
+
+    @Test
+    fun `test filterWithinRadius on empty list`() {
+        assertTrue(GeoRadiusEngine.filterWithinRadius(GeoPoint(0.0, 0.0), emptyList(), 100.0).isEmpty())
+    }
+
     // 0.01 deg x 0.01 deg at the equator is about 1112 m x 1112 m
     private val square = listOf(
         GeoPoint(0.0, 0.0), GeoPoint(0.0, 0.01), GeoPoint(0.01, 0.01), GeoPoint(0.01, 0.0)
